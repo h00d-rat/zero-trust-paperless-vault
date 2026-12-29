@@ -1,0 +1,13 @@
+[Unit]
+Description=Paperless-ngx Nightly Export and Encrypted Backup to NAS
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/paperless-backup.sh
+Nice=10
+IOSchedulingClass=idle
+StandardOutput=journal
+StandardError=journal

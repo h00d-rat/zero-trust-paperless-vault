@@ -1,0 +1,11 @@
+.DS_Store
+*.env
+!*.env.template
+*.key
+*.pem
+*.pgdump
+restic.password
+id_ed25519*
+export/
+consume/
+backups/

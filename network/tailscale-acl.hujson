@@ -1,0 +1,48 @@
+// =============================================================================
+// Example Tailscale ACL Policy Snippet for a Private Paperless-ngx Vault
+// =============================================================================
+// Merge into your Tailscale Admin Console -> Access Controls.
+// Replace "you@example.com" with your Tailscale account identity.
+//
+// Tag the Paperless VM when running tailscale up:
+//   sudo tailscale up --advertise-tags=tag:paperless
+//
+// Effect:
+//   - ONLY your personal account can reach HTTPS (443) or SSH (22) on the VM.
+//   - Other users, shared devices, or tagged servers on your tailnet cannot
+//     reach your Paperless vault at all.
+// =============================================================================
+{
+  "tagOwners": {
+    "tag:paperless": ["you@example.com"],
+  },
+
+  "acls": [
+    // Allow ONLY your account to access Paperless HTTPS (Tailscale Serve) and SSH
+    {
+      "action": "accept",
+      "src": ["you@example.com"],
+      "dst": [
+        "tag:paperless:443",
+        "tag:paperless:22",
+      ],
+    },
+    // Optional: allow the Paperless VM to reach your NAS over SFTP via Tailscale
+    // (Skip this block if your VM backs up to your NAS over local LAN instead)
+    // {
+    //   "action": "accept",
+    //   "src": ["tag:paperless"],
+    //   "dst": ["tag:nas:22"],
+    // },
+  ],
+
+  // Optional: enable Tailscale SSH for short-lived check-mode admin access
+  "ssh": [
+    {
+      "action": "check",
+      "src": ["you@example.com"],
+      "dst": ["tag:paperless"],
+      "users": ["autogroup:nonroot", "root"],
+    },
+  ],
+}
